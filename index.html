@@ -53,6 +53,36 @@
     }
     button:focus-visible { outline: 2px solid #174a82; outline-offset: 3px; }
     button[aria-pressed="true"] { font-weight: 700; }
+    #gate {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: #adcad4;
+    }
+    #gate[hidden] { display: none; }
+    #gate form {
+      display: grid;
+      gap: .9rem;
+      width: min(100%, 22rem);
+      padding: 1.5rem;
+      border-radius: 1rem;
+      background: #f6f9fa;
+    }
+    #gate h2, #gate p { margin: 0; }
+    #gate h2 { font-size: 1.15rem; }
+    #gate input {
+      font: inherit;
+      color: inherit;
+      min-height: 44px;
+      padding: .5rem .7rem;
+      border: 1px solid #52717c;
+      border-radius: .35rem;
+    }
+    #gate input:focus-visible { outline: 2px solid #174a82; outline-offset: 2px; }
+    #gate-error { min-height: 1.3em; color: #8e2433; font-size: .85rem; }
     @media (max-width: 480px) {
       footer { flex-wrap: wrap; }
       #hint { width: 100%; }
@@ -60,17 +90,26 @@
   </style>
 </head>
 <body>
-  <header>
+  <section id="gate" aria-labelledby="gate-title">
+    <form id="gate-form">
+      <h2 id="gate-title">SHUSHU easy プレビュー</h2>
+      <label for="gate-password">パスワード</label>
+      <input id="gate-password" type="password" inputmode="numeric" autocomplete="off" required aria-describedby="gate-error">
+      <button type="submit" disabled>表示する</button>
+      <p id="gate-error" role="status"></p>
+    </form>
+  </section>
+  <header inert>
     <h1>SHUSHU easy</h1>
     <div class="actions">
       <button type="button" id="sound" aria-pressed="true" disabled>音を開始</button>
       <button type="button" id="spin" aria-pressed="false" disabled>自動回転</button>
     </div>
   </header>
-  <main id="view" aria-label="ボトルの3Dモデル">
+  <main id="view" aria-label="ボトルの3Dモデル" inert>
     <div id="status" role="status">3Dモデルを読み込み中…</div>
   </main>
-  <footer>
+  <footer inert>
     <span id="scene-title"></span>
     <span id="hint">ボトルをドラッグで回転・余白をドラッグで視点変更</span>
     <button type="button" id="reset" disabled>正面に戻す</button>

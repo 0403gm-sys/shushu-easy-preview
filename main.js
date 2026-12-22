@@ -270,7 +270,40 @@ async function start() {
   void enableSound();
 }
 
-start().catch((error) => {
-  status.textContent = '3Dモデルを表示できませんでした。WebGLに対応したブラウザで再読み込みしてください。';
-  console.error(error);
+const gate = document.querySelector('#gate');
+const gateForm = document.querySelector('#gate-form');
+const gatePassword = document.querySelector('#gate-password');
+const gateError = document.querySelector('#gate-error');
+const gateKey = 'shushu-preview-unlocked';
+
+function openPreview() {
+  gate.hidden = true;
+  for (const element of document.querySelectorAll('header, #view, footer')) element.inert = false;
+  start().catch((error) => {
+    status.textContent = '3Dモデルを表示できませんでした。WebGLに対応したブラウザで再読み込みしてください。';
+    console.error(error);
+  });
+}
+
+gateForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  // The preview prompt does not provide server-side access control.
+  if (gatePassword.value !== '0123') {
+    gateError.textContent = 'パスワードが違います。';
+    gatePassword.setAttribute('aria-invalid', 'true');
+    gatePassword.focus();
+    gatePassword.select();
+    return;
+  }
+  gatePassword.value = '';
+  try { sessionStorage.setItem(gateKey, 'yes'); } catch {}
+  openPreview();
 });
+
+let unlocked = false;
+try { unlocked = sessionStorage.getItem(gateKey) === 'yes'; } catch {}
+if (unlocked) openPreview();
+else {
+  gateForm.querySelector('button').disabled = false;
+  gatePassword.focus();
+}
